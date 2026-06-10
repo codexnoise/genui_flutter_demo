@@ -1,13 +1,18 @@
-// Smoke test básico de la demo GenUI.
+// Smoke test for DevFestDemoPage — verifies the persona chips are rendered.
 
+import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
-import 'package:genui_test/main.dart';
+import 'package:genui_test/demo/devfest_demo_page.dart';
 
 void main() {
-  testWidgets('La app arranca y muestra el input', (WidgetTester tester) async {
-    await tester.pumpWidget(const GenUiDemoApp());
+  testWidgets('DevFestDemoPage muestra el chip de Daniela',
+      (WidgetTester tester) async {
+    await tester.pumpWidget(
+      const MaterialApp(home: DevFestDemoPage()),
+    );
 
-    expect(find.text('Enviar'), findsOneWidget);
+    // The persona chips are built synchronously; no asset/network needed.
+    expect(find.text('Daniela'), findsOneWidget);
   });
 }
