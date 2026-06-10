@@ -52,6 +52,10 @@ class _DevFestDemoPageState extends State<DevFestDemoPage> {
         setState(() => _surfaceIds.add(event.surfaceId));
       } else if (event is ConversationSurfaceRemoved) {
         setState(() => _surfaceIds.remove(event.surfaceId));
+      } else if (event is ConversationError) {
+        // sendRequest NO relanza: la falla llega aquí. Disparamos el plan B.
+        final p = _active;
+        if (p != null) _runFallback(p);
       }
     });
 
@@ -67,11 +71,16 @@ class _DevFestDemoPageState extends State<DevFestDemoPage> {
   }
 
   Future<void> _loadAgenda() async {
-    final raw = await rootBundle.loadString('assets/devfest_agenda.json');
-    setState(() {
-      _agendaJson = raw;
-      _agenda = Session.listFromJson(raw);
-    });
+    try {
+      final raw = await rootBundle.loadString('assets/devfest_agenda.json');
+      if (!mounted) return;
+      setState(() {
+        _agendaJson = raw;
+        _agenda = Session.listFromJson(raw);
+      });
+    } catch (e) {
+      debugPrint('Error cargando la agenda: $e');
+    }
   }
 
   // Cada tap manda un request FRESCO (sin historial acumulado entre personas).
@@ -93,6 +102,10 @@ class _DevFestDemoPageState extends State<DevFestDemoPage> {
 
   Future<void> _selectPersona(Persona p) async {
     if (_generating) return;
+    // Asegura que la agenda esté cargada antes de generar (evita prompt vacío).
+    if (_agendaJson.isEmpty) {
+      await _loadAgenda();
+    }
     setState(() {
       _active = p;
       _surfaceIds.clear();
@@ -101,18 +114,25 @@ class _DevFestDemoPageState extends State<DevFestDemoPage> {
       _status = '✨ Generando con Gemini…';
     });
 
-    try {
-      if (kGeminiApiKey.isEmpty) {
-        throw StateError('Sin API key');
-      }
-      await _conversation.sendRequest(
-        ChatMessage.user(buildDemoMessage(p, _agendaJson)),
-      );
-      setState(() => _status = null);
-    } catch (e) {
+    // Sin API key → directo al plan B (no tiene caso llamar a Gemini).
+    if (kGeminiApiKey.isEmpty) {
       await _runFallback(p);
-    } finally {
       if (mounted) setState(() => _generating = false);
+      return;
+    }
+
+    // sendRequest NO relanza: si falla, llega como ConversationError al listener
+    // (Change A), que dispara _runFallback. Aquí solo esperamos a que termine.
+    await _conversation.sendRequest(
+      ChatMessage.user(buildDemoMessage(p, _agendaJson)),
+    );
+    if (mounted) {
+      setState(() {
+        _generating = false;
+        // Solo limpia el estado "Generando"; si el listener ya puso "Modo
+        // offline" por un error, no lo pisamos.
+        if (_status == '✨ Generando con Gemini…') _status = null;
+      });
     }
   }
 
