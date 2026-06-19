@@ -3,9 +3,11 @@
 //   {"component": "SessionCard", "time": "...", "title": "...", ...}
 // y este widgetBuilder la renderiza con SessionCardView.
 
+import 'package:flutter/foundation.dart';
 import 'package:genui/genui.dart';
 import 'package:json_schema_builder/json_schema_builder.dart';
 
+import 'agenda_validation.dart';
 import 'session_card_view.dart';
 
 final _schema = S.object(
@@ -42,14 +44,41 @@ final sessionCard = CatalogItem(
   dataSchema: _schema,
   widgetBuilder: (itemContext) {
     final data = itemContext.data as JsonMap;
+    final time = _str(data['time']) ?? '';
+    final title = _str(data['title']) ?? 'Sesión';
+    final speaker = _str(data['speaker']) ?? '';
+    final room = _str(data['room']) ?? '';
+    final track = _str(data['track']) ?? '';
+
+    // "Detect, don't touch": check the AI-generated card against the real
+    // agenda and surface any deviation, but still render what Gemini produced.
+    final validation = validateCardAgainstAgenda(
+      agenda: liveAgenda,
+      title: title,
+      time: time,
+      speaker: speaker,
+      room: room,
+      track: track,
+    );
+    if (liveAgenda.isNotEmpty && !validation.isClean) {
+      if (!validation.existsInAgenda) {
+        debugPrint('⚠️ [AGENDA] Sesión inventada por la IA (no está en '
+            'devfest_agenda.json): "$title" @ $time');
+      } else {
+        debugPrint('⚠️ [AGENDA] Datos alterados en "$title": '
+            '${validation.mismatches.join('; ')}');
+      }
+    }
+
     return SessionCardView(
-      time: _str(data['time']) ?? '',
-      title: _str(data['title']) ?? 'Sesión',
-      speaker: _str(data['speaker']) ?? '',
-      room: _str(data['room']) ?? '',
-      track: _str(data['track']) ?? '',
+      time: time,
+      title: title,
+      speaker: speaker,
+      room: room,
+      track: track,
       recommended: data['recommended'] == true,
       reason: _str(data['reason']),
+      validation: validation,
     );
   },
   exampleData: [

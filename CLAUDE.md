@@ -71,6 +71,10 @@ The demo must never fail on stage, so generation degrades in three stages (`_run
 
 Critical detail: `Conversation.sendRequest` does **not** rethrow. Failures arrive as a `ConversationError` event on `_conversation.events` — the listener triggers `_runFallback`. No API key short-circuits straight to fallback before any network call.
 
+### Agenda validation / hallucination detection (`lib/demo/agenda_validation.dart`)
+
+Nothing in the SDK forces the model to stick to the real agenda — the only constraint is a sentence in `buildDemoMessage`. So every generated `SessionCard` is validated against the loaded agenda (`validateCardAgainstAgenda`, a pure, tested function matching by normalized title). Policy is **detect-only**: the card still renders Gemini's data verbatim, but invented or altered sessions get a `debugPrint('⚠️ [AGENDA] …')` and a colored warning banner on `SessionCardView` (red = invented, orange = altered fields). The real agenda reaches the top-level `sessionCard` builder via the module-level `liveAgenda`, set in `_loadAgenda`. To turn this into hard enforcement (drop/correct bad cards) instead of just flagging, change the policy at the `sessionCard` builder.
+
 ### Data
 
 - `assets/devfest_agenda.json` — the full conference agenda, loaded via `rootBundle` in `_loadAgenda`. `Session.listFromJson` parses it (pure + tested).

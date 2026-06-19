@@ -4,6 +4,7 @@ import 'package:genui/genui.dart';
 import 'package:google_generative_ai/google_generative_ai.dart' as llm;
 
 import '../product_card.dart';
+import 'agenda_validation.dart';
 import 'demo_prompt.dart';
 import 'persona.dart';
 import 'session.dart';
@@ -74,10 +75,14 @@ class _DevFestDemoPageState extends State<DevFestDemoPage> {
     try {
       final raw = await rootBundle.loadString('assets/devfest_agenda.json');
       if (!mounted) return;
+      final parsed = Session.listFromJson(raw);
       setState(() {
         _agendaJson = raw;
-        _agenda = Session.listFromJson(raw);
+        _agenda = parsed;
       });
+      // Expose the real agenda to the SessionCard catalog builder so it can flag
+      // sessions the model invents or alters (detection only; UI is untouched).
+      liveAgenda = parsed;
     } catch (e) {
       debugPrint('Error cargando la agenda: $e');
     }
