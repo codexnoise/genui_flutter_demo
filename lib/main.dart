@@ -17,7 +17,7 @@ import 'package:genui/genui.dart';
 import 'package:google_generative_ai/google_generative_ai.dart' as llm;
 
 import 'product_card.dart';
-import 'demo/devfest_demo_page.dart';
+import 'home_launcher_page.dart';
 
 /// API key de Gemini, inyectada en build/run con:
 ///   --dart-define=GEMINI_API_KEY=...
@@ -38,7 +38,7 @@ class GenUiDemoApp extends StatelessWidget {
         colorScheme: ColorScheme.fromSeed(seedColor: Colors.deepPurple),
         useMaterial3: true,
       ),
-      home: const DevFestDemoPage(),
+      home: const HomeLauncherPage(),
     );
   }
 }
