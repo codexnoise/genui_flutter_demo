@@ -93,6 +93,6 @@ Plain `StatefulWidget` + `setState`. No state-management package, no router — 
 
 ## Reference docs in repo
 
-- `GENUI_README.md` — setup + run details per platform.
+- `README.md` — setup + run details per platform, plus full architecture overview.
 - `CHARLA_BUILD_WITH_AI.md` — the talk script/demo plan this project backs.
 - `docs/superpowers/specs/` and `docs/superpowers/plans/` — the design spec and implementation plan for the DevFest demo.
