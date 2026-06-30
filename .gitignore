@@ -49,3 +49,6 @@ app.*.map.json
 
 # Secrets — API keys inyectadas con --dart-define-from-file
 env.json
+
+# Guion de la charla (no se versiona)
+CHARLA_BUILD_WITH_AI.md

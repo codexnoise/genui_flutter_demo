@@ -157,6 +157,5 @@ inventada, naranja = campos alterados).
 
 ## Docs de referencia en el repo
 
-- `CHARLA_BUILD_WITH_AI.md` — el guion/plan de la charla que respalda este proyecto.
 - `docs/superpowers/specs/` y `docs/superpowers/plans/` — spec de diseño y plan de
   implementación de la demo DevFest.
